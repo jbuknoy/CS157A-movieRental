@@ -1,4 +1,5 @@
 import React from "react";
+import RatingBadge from "./RatingBadge.jsx";
 
 // Full details for one movie, with a button to return to the list.
 export default function MovieDetail({ movie, onBack }) {
@@ -17,6 +18,10 @@ export default function MovieDetail({ movie, onBack }) {
           {movie.title}
         </h2>
         <span className="text-slate-500">{movie.releaseYear}</span>
+      </div>
+
+      <div className="mt-3">
+        <RatingBadge rating={movie.averageRating} />
       </div>
 
       <p className="mt-4 text-slate-700">{movie.description}</p>

@@ -7,6 +7,7 @@ const placeholderMovies = [
     director: "Matthew Horton",
     leadActor: "Chazz Ravenelle",
     releaseYear: 2019,
+    averageRating: 4.2,
   },
   {
     id: 2,
@@ -15,6 +16,7 @@ const placeholderMovies = [
     director: "Tomas Ferreira",
     leadActor: "Ana Costa",
     releaseYear: 2021,
+    averageRating: 7.6,
   },
   {
     id: 3,
@@ -23,6 +25,7 @@ const placeholderMovies = [
     director: "Priya Nair",
     leadActor: "Jonah Wells",
     releaseYear: 2017,
+    averageRating: null,
   },
   {
     id: 4,
@@ -31,6 +34,7 @@ const placeholderMovies = [
     director: "Liam O'Connor",
     leadActor: "Grace Bennett",
     releaseYear: 2015,
+    averageRating: 6.9,
   },
   {
     id: 5,
@@ -39,6 +43,7 @@ const placeholderMovies = [
     director: "Kenji Watanabe",
     leadActor: "Diego Alvarez",
     releaseYear: 2023,
+    averageRating: 8.7,
   },
   {
     id: 6,
@@ -47,6 +52,7 @@ const placeholderMovies = [
     director: "Maya Thompson",
     leadActor: "Chloe Park",
     releaseYear: 2012,
+    averageRating: 7.1,
   },
 ];
 

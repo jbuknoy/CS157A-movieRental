@@ -1,4 +1,5 @@
 import React from "react";
+import RatingBadge from "./RatingBadge.jsx";
 
 // Displays a single movie as a clickable card with its details.
 export default function MovieCard({ movie, onSelect }) {
@@ -27,6 +28,10 @@ export default function MovieCard({ movie, onSelect }) {
           <dd className="text-slate-800">{movie.leadActor}</dd>
         </div>
       </dl>
+
+      <div className="mt-4">
+        <RatingBadge rating={movie.averageRating} />
+      </div>
     </button>
   );
 }
