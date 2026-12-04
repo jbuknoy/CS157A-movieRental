@@ -4,6 +4,7 @@ export const SORT_OPTIONS = [
   { value: "title-asc", label: "Title (A-Z)" },
   { value: "title-desc", label: "Title (Z-A)" },
   { value: "rating-desc", label: "Highest rated" },
+  { value: "rating-asc", label: "Lowest rated" },
   { value: "year-desc", label: "Newest first" },
   { value: "year-asc", label: "Oldest first" },
 ];
@@ -29,6 +30,8 @@ export function filterAndSortMovies(movies, search, sortBy) {
       );
     case "year-desc":
       return filtered.sort((a, b) => b.releaseYear - a.releaseYear);
+    case "rating-asc":
+      return filtered.sort((a, b) => (a.averageRating ?? Infinity) - (b.averageRating ?? Infinity));
     case "year-asc":
       return filtered.sort((a, b) => a.releaseYear - b.releaseYear);
     case "title-asc":

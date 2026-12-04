@@ -31,6 +31,7 @@ export default function MovieCard({ movie, onSelect }) {
 
       <div className="mt-4">
         <RatingBadge rating={movie.averageRating} />
+        <p className="mt-2 text-sm text-slate-600">${movie.rental_price} · {movie.copies_available} available</p>
       </div>
     </button>
   );

@@ -7,17 +7,20 @@ import { SORT_OPTIONS, filterAndSortMovies } from "../utils/filterMovies.js";
 // Lists movies as a grid of cards with search and sorting.
 // Clicking a card shows that movie's details.
 // Movies are loaded through getMovies() in src/api/movies.js.
-export default function MovieList() {
+export default function MovieList({ role, revision, onChange }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("title-asc");
+  const [availableOnly, setAvailableOnly] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
+    setError(null);
+    setLoading(true);
     getMovies()
       .then((data) => {
         if (!cancelled) {
@@ -35,10 +38,10 @@ export default function MovieList() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [revision]);
 
   if (selected) {
-    return <MovieDetail movie={selected} onBack={() => setSelected(null)} />;
+    return <MovieDetail movie={movies.find((movie) => movie.id === selected.id) || selected} role={role} onChange={onChange} onBack={() => setSelected(null)} />;
   }
 
   if (loading) {
@@ -49,10 +52,11 @@ export default function MovieList() {
     return <p className="py-8 text-center text-sm text-red-600">{error}</p>;
   }
 
-  const visibleMovies = filterAndSortMovies(movies, search, sortBy);
+  const visibleMovies = filterAndSortMovies(availableOnly ? movies.filter((movie) => movie.copies_available > 0) : movies, search, sortBy);
 
   return (
     <div>
+      <label className="mb-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} />Available copies only</label>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <input
           type="text"
