@@ -2,21 +2,58 @@ import React, { useState } from "react";
 import MovieCard from "./MovieCard.jsx";
 import MovieDetail from "./MovieDetail.jsx";
 import placeholderMovies from "../data/placeholderMovies.js";
+import { SORT_OPTIONS, filterAndSortMovies } from "../utils/filterMovies.js";
 
-// Lists movies as a grid of cards. Clicking a card shows that movie's details.
+// Lists movies as a grid of cards with search and sorting.
+// Clicking a card shows that movie's details.
 // Uses placeholder test data by default; next step is live data from the backend.
 export default function MovieList({ movies = placeholderMovies }) {
   const [selected, setSelected] = useState(null);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("title-asc");
 
   if (selected) {
     return <MovieDetail movie={selected} onBack={() => setSelected(null)} />;
   }
 
+  const visibleMovies = filterAndSortMovies(movies, search, sortBy);
+
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {movies.map((movie) => (
-        <MovieCard key={movie.id} movie={movie} onSelect={setSelected} />
-      ))}
+    <div>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by title, director or actor"
+          aria-label="Search movies"
+          className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-500 focus:outline-none"
+        />
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort movies"
+          className="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {visibleMovies.length === 0 ? (
+        <p className="py-8 text-center text-sm text-slate-500">
+          No movies match your search.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleMovies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} onSelect={setSelected} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
