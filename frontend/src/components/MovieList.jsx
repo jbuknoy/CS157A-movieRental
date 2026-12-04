@@ -1,19 +1,52 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import MovieCard from "./MovieCard.jsx";
 import MovieDetail from "./MovieDetail.jsx";
-import placeholderMovies from "../data/placeholderMovies.js";
+import { getMovies } from "../api/movies.js";
 import { SORT_OPTIONS, filterAndSortMovies } from "../utils/filterMovies.js";
 
 // Lists movies as a grid of cards with search and sorting.
 // Clicking a card shows that movie's details.
-// Uses placeholder test data by default; next step is live data from the backend.
-export default function MovieList({ movies = placeholderMovies }) {
+// Movies are loaded through getMovies() in src/api/movies.js.
+export default function MovieList() {
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("title-asc");
 
+  useEffect(() => {
+    let cancelled = false;
+
+    getMovies()
+      .then((data) => {
+        if (!cancelled) {
+          setMovies(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || "Could not load movies");
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   if (selected) {
     return <MovieDetail movie={selected} onBack={() => setSelected(null)} />;
+  }
+
+  if (loading) {
+    return <p className="py-8 text-center text-sm text-slate-500">Loading movies...</p>;
+  }
+
+  if (error) {
+    return <p className="py-8 text-center text-sm text-red-600">{error}</p>;
   }
 
   const visibleMovies = filterAndSortMovies(movies, search, sortBy);

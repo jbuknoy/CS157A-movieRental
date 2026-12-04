@@ -32,9 +32,9 @@ src/
 - [x] Movie detail view: click a card to see the full details, with a Back button
 - [x] Search by title, director or lead actor, and sorting by title or release year
 - [x] Show each movie's average rating (placeholder data) and add a "Highest rated" sort option
+- [x] API layer (`src/api/movies.js`): components load movies through `getMovies()`, so connecting the backend only changes that file
 
 ## Planned
-
 
 - [ ] Rent button for Members (placeholder action)
 - [ ] Review form: rating from 1.0 to 10.0 and an optional comment, with validation
