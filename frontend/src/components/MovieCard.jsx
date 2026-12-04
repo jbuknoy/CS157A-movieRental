@@ -1,9 +1,13 @@
 import React from "react";
 
-// Displays a single movie as a card with its details.
-export default function MovieCard({ movie }) {
+// Displays a single movie as a clickable card with its details.
+export default function MovieCard({ movie, onSelect }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <button
+      type="button"
+      onClick={() => onSelect(movie)}
+      className="w-full rounded-lg border border-slate-200 bg-white p-5 text-left shadow-sm transition-shadow hover:shadow-md"
+    >
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold text-slate-900">
           {movie.title}
@@ -23,6 +27,6 @@ export default function MovieCard({ movie }) {
           <dd className="text-slate-800">{movie.leadActor}</dd>
         </div>
       </dl>
-    </div>
+    </button>
   );
 }
