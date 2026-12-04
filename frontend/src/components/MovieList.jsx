@@ -1,16 +1,15 @@
 import React from "react";
+import MovieCard from "./MovieCard.jsx";
 import placeholderMovies from "../data/placeholderMovies.js";
 
-// First React component: lists movie titles from placeholder test data.
-// Next step: accept live movies from the Django backend instead.
+// Lists movies as a grid of cards, using placeholder test data by default.
+// Next step: accept live movies from the backend instead.
 export default function MovieList({ movies = placeholderMovies }) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {movies.map((movie) => (
-        <li key={movie.id} className="px-4 py-3 text-slate-800">
-          {movie.title}
-        </li>
+        <MovieCard key={movie.id} movie={movie} />
       ))}
-    </ul>
+    </div>
   );
 }
