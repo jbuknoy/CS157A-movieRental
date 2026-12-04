@@ -15,7 +15,7 @@ Requires Node.js 18 or newer.
 
 ```
 src/
-  components/   NavBar, MovieList, MovieCard, MovieDetail
+  components/   NavBar, MovieList, MovieCard, MovieDetail, RatingBadge
   pages/        MemberHome, StaffHome
   data/         placeholderMovies.js (test data)
   utils/        filterMovies.js (search and sort logic)
@@ -31,11 +31,11 @@ src/
 - [x] Movie details on each card: description, director, lead actor and release year
 - [x] Movie detail view: click a card to see the full details, with a Back button
 - [x] Search by title, director or lead actor, and sorting by title or release year
+- [x] Show each movie's average rating (placeholder data) and add a "Highest rated" sort option
 
 ## Planned
 
 
-- [ ] Show each movie's average rating (placeholder data) and add a "Highest rated" sort option
 - [ ] Rent button for Members (placeholder action)
 - [ ] Review form: rating from 1.0 to 10.0 and an optional comment, with validation
 - [ ] Member rentals page: rentals with due dates and any late fees
@@ -46,3 +46,4 @@ src/
 ## Optional
 
 - [ ] UI refinement (themes, fonts) if time allows once the app is functional
+- [ ] Add different coloration (red, yellow, green) based on average rating
