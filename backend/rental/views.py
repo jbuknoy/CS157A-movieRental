@@ -1,9 +1,10 @@
 import hashlib
+from decimal import Decimal
 
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, F, Q
 from django.http import JsonResponse
 from django.middleware.csrf import get_token, rotate_token
 from django.utils import timezone
@@ -85,7 +86,8 @@ def movies(request):
         queryset = queryset.filter(Q(movie_title__icontains=search) | Q(director__icontains=search) | Q(lead_actor__icontains=search))
     if request.GET.get("available") == "true":
         queryset = queryset.filter(copies_available__gt=0)
-    sort = {"rating-asc": "average_rating", "rating-desc": "-average_rating", "title": "movie_title"}.get(request.GET.get("sort"), "movie_title")
+    sort = {"rating-asc": F("average_rating").asc(nulls_last=True),
+            "rating-desc": F("average_rating").desc(nulls_last=True)}.get(request.GET.get("sort"), "movie_title")
     return [movie_data(movie) for movie in queryset.order_by(sort, "pk")]
 
 
@@ -154,7 +156,6 @@ def fee_data(fee):
 def fees(request):
     refresh_fees(request.account.pk)
     items = [fee_data(fee) for fee in LateFee.objects.filter(rental__member=request.account).select_related("rental__movie").order_by("-pk")]
-    from decimal import Decimal
     return {"fees": items, "total_owed": str(sum((Decimal(item["balance"]) for item in items), Decimal("0.00")))}
 
 
