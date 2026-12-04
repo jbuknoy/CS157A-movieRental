@@ -9,15 +9,40 @@ npm install
 npm run dev
 ```
 
-## Progress so far
+Requires Node.js 18 or newer.
 
-- Tailwind CSS installed and configured (`tailwind.config.js`, `postcss.config.js`, `src/index.css`)
-- Basic navigation bar (`src/components/NavBar.jsx`) on the Member and Staff landing pages
-- First React component (`src/components/MovieList.jsx`) listing movie titles from placeholder data (`src/data/placeholderMovies.js`)
-- Simple layout: navigation bar on top, movie list below
+## Project structure
 
-## Next
+```
+src/
+  components/   NavBar, MovieList, MovieCard, MovieDetail
+  pages/        MemberHome, StaffHome
+  data/         placeholderMovies.js (test data)
+  utils/        filterMovies.js (search and sort logic)
+```
 
-- Add buttons and text boxes to the landing pages
-- Connect `MovieList` to the Django backend instead of placeholder data
-- Login system (replaces the temporary Member/Staff switcher in the nav bar)
+## Completed
+
+- [x] Tailwind CSS installed and configured (`tailwind.config.js`, `postcss.config.js`, `src/index.css`)
+- [x] Basic navigation bar on the Member and Staff landing pages, with a temporary Member/Staff switcher
+- [x] Movie list component using placeholder data
+- [x] Simple layout: navigation bar on top, movie list below
+- [x] Movies shown as cards in a responsive grid
+- [x] Movie details on each card: description, director, lead actor and release year
+- [x] Movie detail view: click a card to see the full details, with a Back button
+- [x] Search by title, director or lead actor, and sorting by title or release year
+
+## Planned
+
+
+- [ ] Show each movie's average rating (placeholder data) and add a "Highest rated" sort option
+- [ ] Rent button for Members (placeholder action)
+- [ ] Review form: rating from 1.0 to 10.0 and an optional comment, with validation
+- [ ] Member rentals page: rentals with due dates and any late fees
+- [ ] Staff inventory page: available vs. rented movies, and a form to create new members
+- [ ] Login page with Member and Staff roles, replacing the temporary switcher in the navigation bar
+- [ ] Connect to the backend: replace `placeholderMovies.js` with API calls, and rename `leadActor` to match the database column `lead_actor`
+
+## Optional
+
+- [ ] UI refinement (themes, fonts) if time allows once the app is functional
