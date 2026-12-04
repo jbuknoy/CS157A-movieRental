@@ -18,7 +18,7 @@ src/
   components/   NavBar, MovieList, MovieCard, MovieDetail, RatingBadge
   pages/        MemberHome, StaffHome
   data/         placeholderMovies.js (test data)
-  utils/        filterMovies.js (search and sort logic)
+  utils/        filterMovies.js (search and sort logic), rentals.js (rental logic)
 ```
 
 ## Completed
@@ -33,10 +33,10 @@ src/
 - [x] Search by title, director or lead actor, and sorting by title or release year
 - [x] Show each movie's average rating (placeholder data) and add a "Highest rated" sort option
 - [x] API layer (`src/api/movies.js`): components load movies through `getMovies()`, so connecting the backend only changes that file
+- [x] Rent button for Members 
 
 ## Planned
 
-- [ ] Rent button for Members (placeholder action)
 - [ ] Review form: rating from 1.0 to 10.0 and an optional comment, with validation
 - [ ] Member rentals page: rentals with due dates and any late fees
 - [ ] Staff inventory page: available vs. rented movies, and a form to create new members
