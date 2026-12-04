@@ -1,7 +1,7 @@
 import React from "react";
 import MovieList from "../components/MovieList.jsx";
 
-// Member landing page. Buttons and text boxes are still to be added.
+// Member landing page. Members can rent movies from the detail view.
 export default function MemberHome() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-8">
@@ -9,7 +9,7 @@ export default function MemberHome() {
         Member home
       </h1>
       <p className="mb-6 text-sm text-slate-500">Available movies</p>
-      <MovieList />
+      <MovieList canRent />
     </main>
   );
 }

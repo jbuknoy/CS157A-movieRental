@@ -1,8 +1,25 @@
-import React from "react";
+import React, { useState } from "react";
 import RatingBadge from "./RatingBadge.jsx";
 
 // Full details for one movie, with a button to return to the list.
-export default function MovieDetail({ movie, onBack }) {
+// When canRent is true (Members), shows a Rent button.
+export default function MovieDetail({ movie, onBack, canRent = false, onRent }) {
+  const [renting, setRenting] = useState(false);
+  const [error, setError] = useState(null);
+  const [rental, setRental] = useState(null);
+
+  async function handleRent() {
+    setRenting(true);
+    setError(null);
+    try {
+      setRental(await onRent(movie));
+    } catch (err) {
+      setError(err.message || "Could not rent this movie");
+    } finally {
+      setRenting(false);
+    }
+  }
+
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <button
@@ -39,7 +56,38 @@ export default function MovieDetail({ movie, onBack }) {
           <dt className="w-24 text-slate-500">Released</dt>
           <dd className="text-slate-900">{movie.releaseYear}</dd>
         </div>
+        <div className="flex gap-2">
+          <dt className="w-24 text-slate-500">Rental</dt>
+          <dd className="text-slate-900">
+            ${movie.rentalPrice.toFixed(2)} for {movie.rentLengthDays} days
+          </dd>
+        </div>
       </dl>
+
+      {canRent && (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={handleRent}
+            disabled={renting || !movie.available}
+            className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            {renting
+              ? "Renting..."
+              : movie.available
+              ? `Rent for $${movie.rentalPrice.toFixed(2)}`
+              : "Currently rented"}
+          </button>
+
+          {rental && (
+            <p className="mt-3 text-sm text-green-700">
+              Rented! Due back on{" "}
+              {new Date(rental.dueAt).toLocaleDateString()}.
+            </p>
+          )}
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        </div>
+      )}
     </div>
   );
 }

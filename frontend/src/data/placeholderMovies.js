@@ -8,6 +8,9 @@ const placeholderMovies = [
     leadActor: "Chazz Ravenelle",
     releaseYear: 2019,
     averageRating: 4.2,
+    rentalPrice: 3.99,
+    rentLengthDays: 3,
+    available: true,
   },
   {
     id: 2,
@@ -17,6 +20,9 @@ const placeholderMovies = [
     leadActor: "Ana Costa",
     releaseYear: 2021,
     averageRating: 7.6,
+    rentalPrice: 4.99,
+    rentLengthDays: 3,
+    available: true,
   },
   {
     id: 3,
@@ -26,6 +32,9 @@ const placeholderMovies = [
     leadActor: "Jonah Wells",
     releaseYear: 2017,
     averageRating: null,
+    rentalPrice: 2.99,
+    rentLengthDays: 2,
+    available: true,
   },
   {
     id: 4,
@@ -35,6 +44,9 @@ const placeholderMovies = [
     leadActor: "Grace Bennett",
     releaseYear: 2015,
     averageRating: 6.9,
+    rentalPrice: 2.99,
+    rentLengthDays: 2,
+    available: false,
   },
   {
     id: 5,
@@ -44,6 +56,9 @@ const placeholderMovies = [
     leadActor: "Diego Alvarez",
     releaseYear: 2023,
     averageRating: 8.7,
+    rentalPrice: 5.99,
+    rentLengthDays: 3,
+    available: true,
   },
   {
     id: 6,
@@ -53,6 +68,9 @@ const placeholderMovies = [
     leadActor: "Chloe Park",
     releaseYear: 2012,
     averageRating: 7.1,
+    rentalPrice: 1.99,
+    rentLengthDays: 2,
+    available: true,
   },
 ];
 

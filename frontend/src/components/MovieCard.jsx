@@ -29,8 +29,13 @@ export default function MovieCard({ movie, onSelect }) {
         </div>
       </dl>
 
-      <div className="mt-4">
+      <div className="mt-4 flex items-center justify-between gap-2">
         <RatingBadge rating={movie.averageRating} />
+        {!movie.available && (
+          <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
+            Rented out
+          </span>
+        )}
       </div>
     </button>
   );

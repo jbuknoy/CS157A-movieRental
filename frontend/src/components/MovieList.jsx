@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import MovieCard from "./MovieCard.jsx";
 import MovieDetail from "./MovieDetail.jsx";
 import { getMovies } from "../api/movies.js";
+import { rentMovie } from "../api/rentals.js";
 import { SORT_OPTIONS, filterAndSortMovies } from "../utils/filterMovies.js";
 
 // Lists movies as a grid of cards with search and sorting.
 // Clicking a card shows that movie's details.
 // Movies are loaded through getMovies() in src/api/movies.js.
-export default function MovieList() {
+// When canRent is true (Members), the detail view has a Rent button.
+export default function MovieList({ canRent = false }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -37,8 +39,29 @@ export default function MovieList() {
     };
   }, []);
 
+  // Rents a movie, then marks it unavailable in the list and detail view.
+  async function handleRent(movie) {
+    const rental = await rentMovie(movie.id);
+    setMovies((current) =>
+      current.map((m) => (m.id === movie.id ? { ...m, available: false } : m))
+    );
+    setSelected((current) =>
+      current && current.id === movie.id
+        ? { ...current, available: false }
+        : current
+    );
+    return rental;
+  }
+
   if (selected) {
-    return <MovieDetail movie={selected} onBack={() => setSelected(null)} />;
+    return (
+      <MovieDetail
+        movie={selected}
+        onBack={() => setSelected(null)}
+        canRent={canRent}
+        onRent={handleRent}
+      />
+    );
   }
 
   if (loading) {
