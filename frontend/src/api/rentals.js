@@ -21,6 +21,14 @@ export function isMovieRented(movieId) {
   return rentals.some((r) => r.movieId === movieId && r.returnedAt === null);
 }
 
+// Returns the movie's current (unreturned) rental, or undefined if none.
+export function getActiveRental(movieId) {
+  const rental = rentals.find(
+    (r) => r.movieId === movieId && r.returnedAt === null
+  );
+  return rental ? { ...rental } : undefined;
+}
+
 // Rents a movie for the signed-in member and returns the new rental.
 //
 // Right now this is a placeholder that fakes the result. When the backend is
