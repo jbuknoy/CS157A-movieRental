@@ -35,12 +35,12 @@ src/
 - [x] API layer (`src/api/movies.js`): components load movies through `getMovies()`, so connecting the backend only changes that file
 - [x] Rent button for Members 
 - [x] Review form for Members in the movie detail view: rating from 1.0 to 10.0 with validation and an optional comment (placeholder in `src/api/reviews.js`), updating the average rating
+- [x] Member rentals page (`My rentals` tab): rentals with due dates, status and late fees (placeholder in `src/api/rentals.js`, fee rules in `src/utils/lateFee.js`)
+- [x] Staff inventory page (available vs. rented out, with due dates) and an Add member form with validation (placeholders in `src/api/inventory.js` and `src/api/members.js`)
+- [x] Login page with Member and Staff roles, replacing the temporary switcher in the navigation bar
 
 ## Planned
 
-- [ ] Member rentals page: rentals with due dates and any late fees
-- [ ] Staff inventory page: available vs. rented movies, and a form to create new members
-- [ ] Login page with Member and Staff roles, replacing the temporary switcher in the navigation bar
 - [ ] Connect to the backend: replace `placeholderMovies.js` with API calls, and rename `leadActor` to match the database column `lead_actor`
 
 ## Optional
