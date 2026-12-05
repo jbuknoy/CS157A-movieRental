@@ -33,8 +33,9 @@ export default function MovieDetail({ movie, onBack, role, onChange }) {
         <span className="text-slate-500">{movie.releaseYear}</span>
       </div>
 
-      <div className="mt-3">
+      <div className="mt-3 flex items-center gap-3">
         <RatingBadge rating={movie.averageRating} />
+        {movie.review_count > 0 && <span className="text-sm text-slate-500">{movie.review_count} {movie.review_count === 1 ? "review" : "reviews"}</span>}
       </div>
 
       <p className="mt-4 text-slate-700">{movie.description}</p>
