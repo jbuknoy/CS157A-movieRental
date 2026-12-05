@@ -1,10 +1,8 @@
 import React from "react";
 
-// Basic navigation bar shared by the Member and Staff landing pages.
-// The role switcher is temporary until the login system is implemented.
-export default function NavBar({ role, onRoleChange }) {
-  const roles = ["Member", "Staff"];
-
+// Navigation bar shown on every page. When a user is signed in it shows
+// their name and role with a Log out button.
+export default function NavBar({ user, onLogout }) {
   return (
     <nav className="bg-slate-900 text-white shadow">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
@@ -12,24 +10,23 @@ export default function NavBar({ role, onRoleChange }) {
           Movie Rental Service
         </span>
 
-        <ul className="flex items-center gap-2">
-          {roles.map((r) => (
-            <li key={r}>
-              <button
-                type="button"
-                onClick={() => onRoleChange(r)}
-                className={
-                  "rounded px-3 py-1.5 text-sm font-medium transition-colors " +
-                  (role === r
-                    ? "bg-white text-slate-900"
-                    : "text-slate-300 hover:bg-slate-700 hover:text-white")
-                }
-              >
-                {r}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {user && (
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-slate-300">
+              {user.name}
+              <span className="ml-2 rounded bg-slate-700 px-2 py-0.5 text-xs font-medium text-white">
+                {user.role}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="rounded px-3 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+            >
+              Log out
+            </button>
+          </div>
+        )}
       </div>
     </nav>
   );
