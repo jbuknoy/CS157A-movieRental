@@ -3,13 +3,15 @@ import MovieCard from "./MovieCard.jsx";
 import MovieDetail from "./MovieDetail.jsx";
 import { getMovies } from "../api/movies.js";
 import { rentMovie } from "../api/rentals.js";
+import { submitReview } from "../api/reviews.js";
 import { SORT_OPTIONS, filterAndSortMovies } from "../utils/filterMovies.js";
 
 // Lists movies as a grid of cards with search and sorting.
 // Clicking a card shows that movie's details.
 // Movies are loaded through getMovies() in src/api/movies.js.
 // When canRent is true (Members), the detail view has a Rent button.
-export default function MovieList({ canRent = false }) {
+// When canReview is true (Members), the detail view has a review form.
+export default function MovieList({ canRent = false, canReview = false }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -53,6 +55,23 @@ export default function MovieList({ canRent = false }) {
     return rental;
   }
 
+  // Submits a review, then updates the movie's average rating and review count.
+  async function handleReview(movie, review) {
+    const result = await submitReview(movie.id, review);
+    const changes = {
+      averageRating: result.averageRating,
+      reviewCount: result.reviewCount,
+      reviewed: true,
+    };
+    setMovies((current) =>
+      current.map((m) => (m.id === movie.id ? { ...m, ...changes } : m))
+    );
+    setSelected((current) =>
+      current && current.id === movie.id ? { ...current, ...changes } : current
+    );
+    return result;
+  }
+
   if (selected) {
     return (
       <MovieDetail
@@ -60,6 +79,8 @@ export default function MovieList({ canRent = false }) {
         onBack={() => setSelected(null)}
         canRent={canRent}
         onRent={handleRent}
+        canReview={canReview}
+        onReview={handleReview}
       />
     );
   }

@@ -1,9 +1,18 @@
 import React, { useState } from "react";
 import RatingBadge from "./RatingBadge.jsx";
+import ReviewForm from "./ReviewForm.jsx";
 
 // Full details for one movie, with a button to return to the list.
 // When canRent is true (Members), shows a Rent button.
-export default function MovieDetail({ movie, onBack, canRent = false, onRent }) {
+// When canReview is true (Members), shows a review form.
+export default function MovieDetail({
+  movie,
+  onBack,
+  canRent = false,
+  onRent,
+  canReview = false,
+  onReview,
+}) {
   const [renting, setRenting] = useState(false);
   const [error, setError] = useState(null);
   const [rental, setRental] = useState(null);
@@ -37,8 +46,13 @@ export default function MovieDetail({ movie, onBack, canRent = false, onRent }) 
         <span className="text-slate-500">{movie.releaseYear}</span>
       </div>
 
-      <div className="mt-3">
+      <div className="mt-3 flex items-center gap-3">
         <RatingBadge rating={movie.averageRating} />
+        {movie.reviewCount > 0 && (
+          <span className="text-sm text-slate-500">
+            {movie.reviewCount} {movie.reviewCount === 1 ? "review" : "reviews"}
+          </span>
+        )}
       </div>
 
       <p className="mt-4 text-slate-700">{movie.description}</p>
@@ -88,6 +102,15 @@ export default function MovieDetail({ movie, onBack, canRent = false, onRent }) 
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </div>
       )}
+
+      {canReview &&
+        (movie.reviewed ? (
+          <p className="mt-8 border-t border-slate-200 pt-6 text-sm text-green-700">
+            Thanks! You have reviewed this movie.
+          </p>
+        ) : (
+          <ReviewForm onSubmit={(review) => onReview(movie, review)} />
+        ))}
     </div>
   );
 }
