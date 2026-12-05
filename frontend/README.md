@@ -34,10 +34,10 @@ src/
 - [x] Show each movie's average rating (placeholder data) and add a "Highest rated" sort option
 - [x] API layer (`src/api/movies.js`): components load movies through `getMovies()`, so connecting the backend only changes that file
 - [x] Rent button for Members 
+- [x] Review form for Members in the movie detail view: rating from 1.0 to 10.0 with validation and an optional comment (placeholder in `src/api/reviews.js`), updating the average rating
 
 ## Planned
 
-- [ ] Review form: rating from 1.0 to 10.0 and an optional comment, with validation
 - [ ] Member rentals page: rentals with due dates and any late fees
 - [ ] Staff inventory page: available vs. rented movies, and a form to create new members
 - [ ] Login page with Member and Staff roles, replacing the temporary switcher in the navigation bar

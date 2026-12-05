@@ -5,6 +5,18 @@ let nextReviewId = 1;
 const stats = new Map(); // movieId -> { sum, count }
 const reviewedMovieIds = new Set(); // a member may review a movie only once
 
+// Returns the updated rating info for a movie the member has reviewed, or an
+// empty object if they have not reviewed it yet.
+export function getReviewState(movieId) {
+  if (!reviewedMovieIds.has(movieId)) return {};
+  const { sum, count } = stats.get(movieId);
+  return {
+    averageRating: Math.round((sum / count) * 10) / 10,
+    reviewCount: count,
+    reviewed: true,
+  };
+}
+
 // Submits a review for the signed-in member and returns the saved review plus
 // the movie's updated average rating and review count.
 //
