@@ -1,33 +1,29 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import NavBar from "./components/NavBar.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
 import MemberHome from "./pages/MemberHome.jsx";
 import StaffHome from "./pages/StaffHome.jsx";
-import { logout } from "./api/auth.js";
+import Auth from "./pages/Auth.jsx";
+import { api } from "./api/client.js";
+import { ErrorMessage } from "./components/Forms.jsx";
+import { useAction } from "./hooks.js";
 
-// Layout: navigation bar on top, page below. Signed-out users see the login
-// page; signed-in users see the Member or Staff pages for their role.
 export default function App() {
   const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
+  const action = useAction();
+  const loadSession = () => action.run(async () => {
+    setUser((await api("auth/session/")).user);
+    setReady(true);
+  });
+  useEffect(() => { loadSession(); }, []);
 
-  async function handleLogout() {
-    await logout();
-    setUser(null);
-  }
-
-  let page;
-  if (!user) {
-    page = <LoginPage onLogin={setUser} />;
-  } else if (user.role === "Staff") {
-    page = <StaffHome />;
-  } else {
-    page = <MemberHome />;
-  }
-
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <NavBar user={user} onLogout={handleLogout} />
-      {page}
-    </div>
-  );
+  return <div className="min-h-screen bg-slate-50">
+    <NavBar user={user} busy={action.busy} onLogout={() => action.run(async () => {
+      await api("auth/logout/", "POST", {}); setUser(null);
+    })} />
+    <div className="mx-auto max-w-5xl px-6"><ErrorMessage message={action.error} /></div>
+    {!ready ? <main className="mx-auto max-w-5xl p-6">
+      {action.error ? <button className="btn" onClick={loadSession} disabled={action.busy}>Retry connection</button> : "Connecting…"}
+    </main> : !user ? <Auth onLogin={setUser} /> : user.role === "staff" ? <StaffHome key={user.id} /> : <MemberHome key={user.id} />}
+  </div>;
 }

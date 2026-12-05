@@ -1,34 +1,21 @@
 import React, { useState } from "react";
 import RatingBadge from "./RatingBadge.jsx";
-import ReviewForm from "./ReviewForm.jsx";
+import MovieEditor from "./MovieEditor.jsx";
+import { api } from "../api/client.js";
+import { useAction, useResource } from "../hooks.js";
+import { ErrorMessage, Field, formData } from "./Forms.jsx";
 
 // Full details for one movie, with a button to return to the list.
-// When canRent is true (Members), shows a Rent button.
-// When canReview is true (Members), shows a review form.
-export default function MovieDetail({
-  movie,
-  onBack,
-  canRent = false,
-  onRent,
-  canReview = false,
-  onReview,
-}) {
-  const [renting, setRenting] = useState(false);
-  const [error, setError] = useState(null);
-  const [rental, setRental] = useState(null);
-
-  async function handleRent() {
-    setRenting(true);
-    setError(null);
-    try {
-      setRental(await onRent(movie));
-    } catch (err) {
-      setError(err.message || "Could not rent this movie");
-    } finally {
-      setRenting(false);
-    }
-  }
-
+export default function MovieDetail({ movie, onBack, role, onChange }) {
+  const reviews = useResource(`movies/${movie.id}/reviews/`);
+  const action = useAction();
+  const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(false);
+  const mine = reviews.data?.find((review) => review.is_mine);
+  const update = async (method, data) => {
+    await api(`movies/${movie.id}/reviews/`, method, data);
+    reviews.reload(); onChange(); setMessage(method === "DELETE" ? "Rating removed." : "Rating saved.");
+  };
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <button
@@ -48,11 +35,7 @@ export default function MovieDetail({
 
       <div className="mt-3 flex items-center gap-3">
         <RatingBadge rating={movie.averageRating} />
-        {movie.reviewCount > 0 && (
-          <span className="text-sm text-slate-500">
-            {movie.reviewCount} {movie.reviewCount === 1 ? "review" : "reviews"}
-          </span>
-        )}
+        {movie.review_count > 0 && <span className="text-sm text-slate-500">{movie.review_count} {movie.review_count === 1 ? "review" : "reviews"}</span>}
       </div>
 
       <p className="mt-4 text-slate-700">{movie.description}</p>
@@ -70,47 +53,39 @@ export default function MovieDetail({
           <dt className="w-24 text-slate-500">Released</dt>
           <dd className="text-slate-900">{movie.releaseYear}</dd>
         </div>
-        <div className="flex gap-2">
-          <dt className="w-24 text-slate-500">Rental</dt>
-          <dd className="text-slate-900">
-            ${movie.rentalPrice.toFixed(2)} for {movie.rentLengthDays} days
-          </dd>
-        </div>
       </dl>
-
-      {canRent && (
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={handleRent}
-            disabled={renting || !movie.available}
-            className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-          >
-            {renting
-              ? "Renting..."
-              : movie.available
-              ? `Rent for $${movie.rentalPrice.toFixed(2)}`
-              : "Currently rented"}
-          </button>
-
-          {rental && (
-            <p className="mt-3 text-sm text-green-700">
-              Rented! Due back on{" "}
-              {new Date(rental.dueAt).toLocaleDateString()}.
-            </p>
-          )}
-          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-        </div>
-      )}
-
-      {canReview &&
-        (movie.reviewed ? (
-          <p className="mt-8 border-t border-slate-200 pt-6 text-sm text-green-700">
-            Thanks! You have reviewed this movie.
-          </p>
-        ) : (
-          <ReviewForm onSubmit={(review) => onReview(movie, review)} />
-        ))}
+      <p className="mt-4 font-medium">${movie.rental_price} for 7 days · {movie.copies_available} copies available</p>
+      <ErrorMessage message={action.error} />
+      {message && <p role="status" className="my-3 text-sm text-green-700">{message}</p>}
+      {role === "member" && <div className="mt-6 space-y-5">
+        <button className="btn" disabled={action.busy || movie.copies_available < 1} onClick={() => action.run(async () => {
+          const rental = await api("rentals/", "POST", { movie_id: movie.id });
+          setMessage(`Rented. Return by ${rental.due_date}.`); onChange();
+        })}>Rent movie</button>
+        <form key={mine?.rating || "new"} className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
+          const data = formData(event); action.run(() => update("PUT", data));
+        }}>
+          <Field label="Your rating (1.0–10.0)" name="rating" type="number" min="1" max="10" step="0.1" defaultValue={mine?.rating || ""} required />
+          <button className="btn-secondary" disabled={action.busy}>Save rating</button>
+          {mine && <button type="button" className="btn-secondary" disabled={action.busy} onClick={() => action.run(() => update("DELETE"))}>Remove rating</button>}
+        </form>
+      </div>}
+      {role === "staff" && <div className="mt-6 space-y-3">
+        <div className="flex gap-2"><button className="btn-secondary" onClick={() => setEditing(!editing)}>{editing ? "Cancel edit" : "Edit movie"}</button>
+          <button className="btn-secondary" disabled={action.busy} onClick={() => {
+            if (window.confirm("Delete this movie? Movies with rental history cannot be deleted.")) action.run(async () => {
+              await api(`movies/${movie.id}/`, "DELETE"); onChange(); onBack();
+            });
+          }}>Delete movie</button></div>
+        {editing && <MovieEditor movie={movie} onSaved={() => { setEditing(false); onChange(); }} />}
+      </div>}
+      <section className="mt-8 border-t pt-5">
+        <h3 className="mb-3 text-lg font-semibold">Member ratings</h3>
+        <ErrorMessage message={reviews.error} />
+        {reviews.loading ? <p>Loading ratings…</p> : reviews.data?.length ? <ul className="space-y-2">
+          {reviews.data.map((review) => <li key={review.review_id} className="flex flex-wrap items-center gap-3 text-sm"><RatingBadge rating={review.rating} /><span>{review.author}{review.is_mine ? " (you)" : ""}</span><span className="text-slate-500">{review.review_date}</span></li>)}
+        </ul> : !reviews.error && <p className="text-sm text-slate-500">No ratings yet.</p>}
+      </section>
     </div>
   );
 }

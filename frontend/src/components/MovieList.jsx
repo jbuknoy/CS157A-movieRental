@@ -2,26 +2,25 @@ import React, { useEffect, useState } from "react";
 import MovieCard from "./MovieCard.jsx";
 import MovieDetail from "./MovieDetail.jsx";
 import { getMovies } from "../api/movies.js";
-import { rentMovie } from "../api/rentals.js";
-import { submitReview } from "../api/reviews.js";
 import { SORT_OPTIONS, filterAndSortMovies } from "../utils/filterMovies.js";
 
 // Lists movies as a grid of cards with search and sorting.
 // Clicking a card shows that movie's details.
 // Movies are loaded through getMovies() in src/api/movies.js.
-// When canRent is true (Members), the detail view has a Rent button.
-// When canReview is true (Members), the detail view has a review form.
-export default function MovieList({ canRent = false, canReview = false }) {
+export default function MovieList({ role, revision, onChange }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("title-asc");
+  const [availableOnly, setAvailableOnly] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
+    setError(null);
+    setLoading(true);
     getMovies()
       .then((data) => {
         if (!cancelled) {
@@ -39,50 +38,10 @@ export default function MovieList({ canRent = false, canReview = false }) {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  // Rents a movie, then marks it unavailable in the list and detail view.
-  async function handleRent(movie) {
-    const rental = await rentMovie(movie.id);
-    setMovies((current) =>
-      current.map((m) => (m.id === movie.id ? { ...m, available: false } : m))
-    );
-    setSelected((current) =>
-      current && current.id === movie.id
-        ? { ...current, available: false }
-        : current
-    );
-    return rental;
-  }
-
-  // Submits a review, then updates the movie's average rating and review count.
-  async function handleReview(movie, review) {
-    const result = await submitReview(movie.id, review);
-    const changes = {
-      averageRating: result.averageRating,
-      reviewCount: result.reviewCount,
-      reviewed: true,
-    };
-    setMovies((current) =>
-      current.map((m) => (m.id === movie.id ? { ...m, ...changes } : m))
-    );
-    setSelected((current) =>
-      current && current.id === movie.id ? { ...current, ...changes } : current
-    );
-    return result;
-  }
+  }, [revision]);
 
   if (selected) {
-    return (
-      <MovieDetail
-        movie={selected}
-        onBack={() => setSelected(null)}
-        canRent={canRent}
-        onRent={handleRent}
-        canReview={canReview}
-        onReview={handleReview}
-      />
-    );
+    return <MovieDetail movie={movies.find((movie) => movie.id === selected.id) || selected} role={role} onChange={onChange} onBack={() => setSelected(null)} />;
   }
 
   if (loading) {
@@ -93,10 +52,11 @@ export default function MovieList({ canRent = false, canReview = false }) {
     return <p className="py-8 text-center text-sm text-red-600">{error}</p>;
   }
 
-  const visibleMovies = filterAndSortMovies(movies, search, sortBy);
+  const visibleMovies = filterAndSortMovies(availableOnly ? movies.filter((movie) => movie.copies_available > 0) : movies, search, sortBy);
 
   return (
     <div>
+      <label className="mb-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} />Available copies only</label>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <input
           type="text"
