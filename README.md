@@ -87,6 +87,8 @@ docs/                     Schema decisions, API and acceptance checklist
 
 Django migrations are the schema source of truth. `database/schema.sql` is the corresponding MySQL DDL for inspection; do not import it and then run the initial migration on the same database. The ORM supplies parameterized CRUD queries so the project does not maintain duplicate stored procedures for each table. `database/reports.sql` contains joins, aggregate ratings, inventory, overdue-rental and balance queries for class demonstrations.
 
+Use `scripts/init_db.py` for setup and `backend/manage.py seed_demo` for demo records. The obsolete `database` Django app, SQL loader, seed file and per-table CRUD scripts have been removed because they target a different schema. Application writes go through `backend/rental/services.py` to enforce permissions, validation and transactional rules together with the API layer. Reporting SQL is read-only and is checked against MySQL by the backend test suite.
+
 There are six domain tables plus Django's migration/session bookkeeping. Staff/member passwords are independently hashed, and sessions record the authenticated account type. The schema uses unique reviews and one-to-one fees, foreign keys, decimal money and check constraints. See [schema decisions](docs/design.md), [API reference](docs/api.md), and [report mapping/UAT](docs/acceptance.md).
 
 ## Rental and payment policy
