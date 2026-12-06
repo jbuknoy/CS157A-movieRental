@@ -1,191 +1,118 @@
-# CS157A Movie Rental
+# CS157A Movie Rental System
 
-## Project overview
+A working movie rental application using **Django, MySQL, React, JavaScript and Tailwind CSS**. The existing frontend layout is retained and connected to a new backend implementing the six entities in the proposal and ER diagram.
 
-A digital movie rental system where registered members can browse movies, rent
-them for a defined period, and review them. Staff can create member accounts
-and view which movies are available or rented. The system tracks rental charges
-and calculates fines for overdue rentals.
+Members can register, sign in, browse/search/sort movies, rent and return copies, manage one rating per movie, see rental history and pay late fees. Staff can manage members and movie inventory and inspect rentals and staff accounts. Authorization is enforced by Django; changing frontend state cannot grant staff permissions.
 
-## Core requirements
+## Start locally (Windows PowerShell)
 
-- Show each movie's title, description, director, lead actor or actress, and
-  release year.
-- Let members rent available movies for a defined rental period and price.
-- Let members rate movies from 1.0 to 10.0.
-- Let staff create member accounts and view current inventory availability.
-- Track rental due dates, amounts due, and overdue days; calculate late fines.
-- Require an account for rentals and reviews.
+Requires Python 3.10+, Node 20.19+ or 22.12+, and Docker Desktop running Linux containers. Run from the repository root:
 
-## Suggested architecture
-
-- **Java**: application logic, domain objects, JDBC repositories, and web
-  request handling.
-- **MySQL**: persistent storage for movies, users, rentals, and reviews.
-- **HTML**: pages for browsing movies, account workflows, rentals, reviews,
-  and staff tools.
-
-The web framework / Java server and build tool have not been selected. Keep
-request-handling classes separate from business logic so they can be connected
-to the chosen Java web framework later.
-
-### Suggested project layout
-
-```text
-src/
-  main/
-    java/
-      movierental/
-        model/          Movie, User, Rental, Review
-        dao/            JDBC repositories
-        service/        Rental, inventory, member, review, and fine logic
-        controller/     Web request handlers (framework integration TODO)
-        config/         Database connection configuration
-    resources/
-      schema.sql
-    webapp/
-      *.html            HTML pages
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe scripts/init_db.py --demo
+npm --prefix ./frontend ci
 ```
 
-## Proposed MySQL data model
+`init_db.py` copies `.env.example` to `.env` only if absent, starts MySQL 8.4, applies migrations and optionally seeds demo data. Existing records and passwords are preserved. MySQL uses a persistent Docker volume and binds only to localhost. If port 3306 is occupied, change `MYSQL_PORT` in `.env` before starting the container.
 
-Use InnoDB tables with primary keys, foreign keys, and appropriate constraints.
-The SQL type choices below are a starting point.
+Start Django in one terminal:
 
-### `Movies`
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py runserver 127.0.0.1:8000
+```
 
-- `movie_id` - `INT` primary key, auto-increment
-- `movie_title` - `VARCHAR(255)`, required
-- `description` - `TEXT`
-- `director` - `VARCHAR(255)`
-- `lead_actor` - `VARCHAR(255)`
-- `release_year` - `YEAR`
-- `rental_price` - `DECIMAL(10,2)`, non-negative
-- `rent_length_days` - `INT`, positive
+Start React in another:
 
-### `Users`
+```powershell
+cd frontend
+npm run dev
+```
 
-- `user_id` - `INT` primary key, auto-increment
-- `name` - `VARCHAR(255)`, required
-- `email` - `VARCHAR(255)`, required and unique
-- `password_hash` - `VARCHAR(255)`, required
-- `role` - `VARCHAR(20)`, member or staff
-- `created_at` - `DATETIME`
+Open **http://127.0.0.1:5173**. Vite proxies `/api/` to Django, allowing same-origin session cookies and CSRF protection. Use the displayed Vite URL if it selects another port.
 
-### `Rentals` (the `MoviesRented` relationship)
+| Account type | Email | Demo password |
+| --- | --- | --- |
+| Member | member@example.com | MemberDemo!2026 |
+| Staff | staff@example.com | StaffDemo!2026 |
 
-- `rental_id` - `INT` primary key, auto-increment
-- `user_id` - `INT`, foreign key to `Users`
-- `movie_id` - `INT`, foreign key to `Movies`
-- `rented_at` - `DATETIME`
-- `due_at` - `DATETIME`
-- `returned_at` - nullable `DATETIME` until returned
-- `amount_due` - `DECIMAL(10,2)`, rental charge recorded for this rental
+Choose the corresponding account type when signing in. The seed includes six movies, three ratings, and a member rental three days overdue. Demo seeding requires `DJANGO_DEBUG=1`.
 
-An unreturned rental is current. A movie is available when it has no current
-rental. This avoids keeping an availability flag that could disagree with the
-rental records. Enforce one active rental per movie in a transaction: lock the
-movie row, check for an unreturned rental, then insert the rental before
-committing. This avoids relying on a partial unique index.
+For macOS/Linux, use `.venv/bin/python` in place of the Windows executable. Building mysqlclient on Linux may require `pkg-config`, `python3-dev`, `default-libmysqlclient-dev` and a compiler. With an existing MySQL 8.0.16+ server, create a UTF-8 database and an app user, configure `.env`, then run `scripts/init_db.py --no-docker --demo`. MySQL 8.4 is the tested target.
 
-### `Reviews`
+## Test
 
-- `review_id` - `INT` primary key, auto-increment
-- `user_id` - `INT`, foreign key to `Users`
-- `movie_id` - `INT`, foreign key to `Movies`
-- `rating` - `DECIMAL(3,1)`, constrained to 1.0 through 10.0
-- `review_text` - optional `TEXT`
-- `created_at` - `DATETIME`
+Fast backend checks without MySQL:
 
-Store individual reviews; calculate a movie's displayed rating from its
-reviews rather than storing a separately maintained rating value.
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py test rental.tests --settings=config.test_settings
+```
 
-### Fine calculation
+Full MySQL suite, including simultaneous checkout, return and payment tests:
 
-Keep the late rate in application configuration or a separate policy record;
-it is not a movie or user attribute. For a returned rental, overdue days are
-the number of calendar days after `due_at` and before `returned_at`. For an
-active overdue rental, use the current date. The fine is
-`overdue_days * late_rate`. The project should decide whether a partial day
-counts as a full day before implementing this rule.
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_mysql_tests.py
+.\.venv\Scripts\python.exe backend/manage.py test rental.tests
+```
 
-## Java classes to implement
+The preparation script grants the local app user access only to `test_<MYSQL_DATABASE>`. Django creates and removes that separate test database. It leaves the application database intact. On an externally managed MySQL server, arrange the equivalent test-database grant with its administrator instead of running the Docker helper.
 
-### Domain classes
+Frontend checks and the full browser workflow (requires the seeded local MySQL application):
 
-- **`model.Movie`**
-  - TODO: Represent movie details, rental price, and rental period.
-  - TODO: Validate required details and non-negative price / positive rental
-    period.
-- **`model.User`**
-  - TODO: Represent account identity and role (`member` or `staff`).
-  - TODO: Keep password handling limited to stored password hashes.
-- **`model.Rental`**
-  - TODO: Represent the member, movie, rental date, due date, return date, and
-    amount charged.
-  - TODO: Determine whether the rental is active or overdue.
-- **`model.Review`**
-  - TODO: Represent the author, movie, rating, optional text, and creation
-    date.
-  - TODO: Enforce the 1.0-10.0 rating range.
+```powershell
+cd frontend
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
-### JDBC persistence classes
+Playwright starts Django and Vite automatically unless they are already running. It exercises signup, session persistence, rentals, returns, ratings, partial/full payments, staff member changes and mobile layout. It leaves its settled, deactivated UAT member in the demo database. GitHub Actions runs backend, MySQL, frontend and browser checks on pushes and pull requests.
 
-- **`dao.MovieRepository`**
-  - TODO: Create, find, and list movies.
-  - TODO: Query movies with their current availability.
-- **`dao.UserRepository`**
-  - TODO: Create and find users; look up accounts by unique email.
-- **`dao.RentalRepository`**
-  - TODO: Create rentals, find active rentals, record returns, and list rental
-    history.
-  - TODO: Prevent a movie from having more than one active rental.
-- **`dao.ReviewRepository`**
-  - TODO: Create and list reviews; calculate a movie's average rating.
+## Layout and database
 
-### Business logic classes
+```text
+backend/config/           Django settings and URL configuration
+backend/rental/models.py  Six business tables and database constraints
+backend/rental/views.py   JSON endpoints and permission checks
+backend/rental/services.py Transactional rental, member and fee rules
+backend/rental/tests/     Endpoint, security and MySQL concurrency tests
+frontend/src/             Existing React layout plus connected workflows
+frontend/tests/           Sorting and browser acceptance tests
+database/                 Generated MySQL schema and reporting queries
+scripts/                  Database initialization and test preparation
+docs/                     Schema decisions, API and acceptance checklist
+```
 
-- **`service.RentalService`**
-  - TODO: Rent an available movie to an existing member.
-  - TODO: Set the due date and record the rental charge.
-  - TODO: Return a movie and calculate any overdue fine.
-- **`service.InventoryService`**
-  - TODO: List movies and their current available/rented status for staff.
-- **`service.MemberService`**
-  - TODO: Create member accounts for staff and retrieve member details.
-- **`service.ReviewService`**
-  - TODO: Submit and retrieve movie reviews for authenticated members.
-  - TODO: Return the calculated average rating.
-- **`service.FineCalculator`**
-  - TODO: Calculate overdue days and fine using the agreed late-rate policy.
-  - TODO: Handle active overdue rentals and returned rentals consistently.
+Django migrations are the schema source of truth. `database/schema.sql` is the corresponding MySQL DDL for inspection; do not import it and then run the initial migration on the same database. The ORM supplies parameterized CRUD queries so the project does not maintain duplicate stored procedures for each table. `database/reports.sql` contains joins, aggregate ratings, inventory, overdue-rental and balance queries for class demonstrations.
 
-### Web layer and pages
+There are six domain tables plus Django's migration/session bookkeeping. Staff/member passwords are independently hashed, and sessions record the authenticated account type. The schema uses unique reviews and one-to-one fees, foreign keys, decimal money and check constraints. See [schema decisions](docs/design.md), [API reference](docs/api.md), and [report mapping/UAT](docs/acceptance.md).
 
-- **`controller.MovieController`**
-  - TODO: Handle movie-list and movie-detail requests.
-- **`controller.RentalController`**
-  - TODO: Handle rent and return requests for the signed-in member.
-- **`controller.ReviewController`**
-  - TODO: Handle review submission and display.
-- **`controller.StaffController`**
-  - TODO: Handle staff-only inventory and member-creation requests.
-- **HTML pages**
-  - TODO: Create movie list/detail, sign-in, member rental history, review,
-    and staff inventory/member pages.
-  - TODO: Connect HTML forms to the chosen Java web request-handling approach.
+## Rental and payment policy
 
-## Implementation TODOs
+- Rental duration is configured per movie (1 to 365 days, default seven). The due date and rental price are captured at checkout.
+- Late fees accrue at $1 per overdue calendar day in America/Los_Angeles, stopping at return. No fee applies on the due date.
+- `amount_due` is the total assessed fee; outstanding balance is `amount_due - amount_paid`. Partial payments are supported; overpayments are rejected under a database lock.
+- Payments record receipt for this course project. There is no card/bank gateway. Rental prices are recorded as charges without processing real money.
+- Removing a member disables login and preserves history. Active rentals and outstanding fees must be settled first.
 
-1. Select the Java web framework/server and build tool; configure the MySQL
-   database and JDBC driver.
-2. Create `schema.sql` with the tables, constraints, and indexes above.
-3. Implement the Java domain classes and JDBC repositories using
-   `PreparedStatement` and try-with-resources.
-4. Implement rental, inventory, member, review, and fine-calculation services.
-5. Add authentication and role-based authorization for members and staff;
-   store only password hashes.
-6. Connect the HTML pages to Java request handlers for browsing, renting,
-   returning, reviews, and staff inventory/member management.
-7. Test rating validation, duplicate active rentals, account permissions,
-   availability, rental dates, and fine calculations.
+Fees refresh when members view/pay them or return a rental. For a periodic batch refresh:
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py accrue_fees
+```
+
+Create a non-demo staff account with an interactive password prompt:
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py create_staff person@example.com --first-name Pat --last-name Smith
+```
+
+## Configuration and operation
+
+`.env.example` documents the connection settings. `.env`, dependencies, build output and browser artifacts are ignored. Stop the project database with `docker compose stop`; restart with `docker compose up -d --wait`. The named volume preserves data.
+
+This setup runs locally. For deployment, provide a private `DJANGO_SECRET_KEY`, database credentials and allowed hosts, set `DJANGO_DEBUG=0`, serve the built frontend and `/api` under one HTTPS origin, and run `config.wsgi:application` through a WSGI server. Secure cookies are enabled outside debug mode. The login throttle uses a process-local cache; use a shared cache or edge rate limiting when running multiple workers. Do not seed the public demo accounts into a deployment.
+
+The MySQL configuration follows [Django's database documentation](https://docs.djangoproject.com/en/5.2/ref/databases/), using strict mode, UTF-8 and transactional row locks.

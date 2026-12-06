@@ -1,99 +1,79 @@
-
--- Movie Rental System - Schema
--- Creates the database and all six tables from scratch.
--- Run this first, then seed.sql for test rows.
 --
--- Rules that are NOT stored in columns (see Progress Report 1):
---   * A rental is due 7 days after rent_date.
---   * Late fees are $1.00 per day late.
--- The queries in queries/*.sql use these two numbers directly.
-
-
-DROP DATABASE IF EXISTS movie_rental;
-CREATE DATABASE movie_rental;
-USE movie_rental;
-
-
-CREATE TABLE staff (
-    staff_id      INT AUTO_INCREMENT PRIMARY KEY,
-    first_name    VARCHAR(50)  NOT NULL,
-    last_name     VARCHAR(50)  NOT NULL,
-    email         VARCHAR(100) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role          VARCHAR(30)  NOT NULL DEFAULT 'clerk'
-);
-
-
--- created_by is the staff member who made the account.
-CREATE TABLE members (
-    member_id     INT AUTO_INCREMENT PRIMARY KEY,
-    first_name    VARCHAR(50)  NOT NULL,
-    last_name     VARCHAR(50)  NOT NULL,
-    email         VARCHAR(100) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    join_date     DATE         NOT NULL DEFAULT (CURDATE()),
-    created_by    INT          NULL,
-    FOREIGN KEY (created_by) REFERENCES staff (staff_id)
-        ON DELETE SET NULL
-);
-
-
-CREATE TABLE movies (
-    movie_id         INT AUTO_INCREMENT PRIMARY KEY,
-    movie_title      VARCHAR(150)  NOT NULL,
-    description      TEXT,
-    director         VARCHAR(100),
-    lead_actor       VARCHAR(100),
-    release_year     INT,
-    rental_price     DECIMAL(5, 2) NOT NULL,
-    copies_available INT           NOT NULL DEFAULT 1,
-    CHECK (rental_price >= 0),
-    CHECK (copies_available >= 0)
-);
-
-
--- one row each time a member rents a movie.
--- return_date stays NULL until the movie is returned
--- Due date is not stored, it is rent_date + 7 days
-CREATE TABLE rentals (
-    rental_id   INT AUTO_INCREMENT PRIMARY KEY,
-    member_id   INT  NOT NULL,
-    movie_id    INT  NOT NULL,
-    rent_date   DATE NOT NULL DEFAULT (CURDATE()),
-    return_date DATE NULL,
-    FOREIGN KEY (member_id) REFERENCES members (member_id)
-        ON DELETE CASCADE,
-    FOREIGN KEY (movie_id) REFERENCES movies (movie_id)
-);
-
-
--- a member may review each movie once, rating 1.0 to 10.0
-CREATE TABLE reviews (
-    review_id   INT AUTO_INCREMENT PRIMARY KEY,
-    member_id   INT          NOT NULL,
-    movie_id    INT          NOT NULL,
-    rating      DECIMAL(3, 1) NOT NULL,
-    review_date DATE         NOT NULL DEFAULT (CURDATE()),
-    UNIQUE (member_id, movie_id),
-    CHECK (rating BETWEEN 1.0 AND 10.0),
-    FOREIGN KEY (member_id) REFERENCES members (member_id)
-        ON DELETE CASCADE,
-    FOREIGN KEY (movie_id) REFERENCES movies (movie_id)
-        ON DELETE CASCADE
-);
-
-
--- one fee per rental
--- Amount still owed = amount_due - amount_paid
-CREATE TABLE late_fees (
-    fee_id      INT AUTO_INCREMENT PRIMARY KEY,
-    rental_id   INT          NOT NULL UNIQUE,
-    days_late   INT          NOT NULL,
-    amount_due  DECIMAL(6, 2) NOT NULL,
-    amount_paid DECIMAL(6, 2) NOT NULL DEFAULT 0.00,
-    paid_date   DATE         NULL,
-    status      ENUM('unpaid', 'paid') NOT NULL DEFAULT 'unpaid',
-    CHECK (amount_paid <= amount_due),
-    FOREIGN KEY (rental_id) REFERENCES rentals (rental_id)
-        ON DELETE CASCADE
-);
+-- Create model Member
+--
+CREATE TABLE `members` (`first_name` varchar(80) NOT NULL, `last_name` varchar(80) NOT NULL, `email` varchar(254) NOT NULL UNIQUE, `password_hash` varchar(128) NOT NULL, `is_active` bool NOT NULL, `member_id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `join_date` date NOT NULL);
+--
+-- Create model Staff
+--
+CREATE TABLE `staff` (`first_name` varchar(80) NOT NULL, `last_name` varchar(80) NOT NULL, `email` varchar(254) NOT NULL UNIQUE, `password_hash` varchar(128) NOT NULL, `is_active` bool NOT NULL, `staff_id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `role` varchar(30) NOT NULL);
+--
+-- Create model Movie
+--
+CREATE TABLE `movies` (`movie_id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `movie_title` varchar(255) NOT NULL, `description` longtext NOT NULL, `director` varchar(255) NOT NULL, `lead_actor` varchar(255) NOT NULL, `release_year` smallint UNSIGNED NOT NULL CHECK (`release_year` >= 0), `rental_price` numeric(8, 2) NOT NULL, `copies_available` integer UNSIGNED NOT NULL CHECK (`copies_available` >= 0), CONSTRAINT `movie_price_nonnegative` CHECK (`rental_price` >= 0), CONSTRAINT `movie_year_range` CHECK ((`release_year` >= 1888 AND `release_year` <= 2100)));
+--
+-- Create model Rental
+--
+CREATE TABLE `rentals` (`rental_id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `rent_date` date NOT NULL, `due_date` date NOT NULL, `return_date` date NULL, `rental_charge` numeric(8, 2) NOT NULL, `member_id` bigint NOT NULL, `movie_id` bigint NOT NULL);
+--
+-- Create model LateFee
+--
+CREATE TABLE `late_fees` (`fee_id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `days_late` integer UNSIGNED NOT NULL CHECK (`days_late` >= 0), `late_rate` numeric(8, 2) NOT NULL, `amount_due` numeric(10, 2) NOT NULL, `amount_paid` numeric(10, 2) NOT NULL, `paid_date` date NULL, `rental_id` bigint NOT NULL UNIQUE);
+--
+-- Create model Review
+--
+CREATE TABLE `reviews` (`review_id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `rating` numeric(3, 1) NOT NULL, `review_date` date NOT NULL, `member_id` bigint NOT NULL, `movie_id` bigint NOT NULL);
+--
+-- Add field created_by to member
+--
+ALTER TABLE `members` ADD COLUMN `created_by_id` bigint NULL , ADD CONSTRAINT `members_created_by_id_37bdb37a_fk_staff_staff_id` FOREIGN KEY (`created_by_id`) REFERENCES `staff`(`staff_id`);
+--
+-- Create index member_active_rentals on field(s) member, return_date of model rental
+--
+CREATE INDEX `member_active_rentals` ON `rentals` (`member_id`, `return_date`);
+--
+-- Create constraint rental_due_after_start on model rental
+--
+ALTER TABLE `rentals` ADD CONSTRAINT `rental_due_after_start` CHECK (`due_date` >= (`rent_date`));
+--
+-- Create constraint rental_return_after_start on model rental
+--
+ALTER TABLE `rentals` ADD CONSTRAINT `rental_return_after_start` CHECK ((`return_date` IS NULL OR `return_date` >= (`rent_date`)));
+--
+-- Create constraint rental_charge_nonnegative on model rental
+--
+ALTER TABLE `rentals` ADD CONSTRAINT `rental_charge_nonnegative` CHECK (`rental_charge` >= 0);
+--
+-- Create constraint fee_payment_bounds on model latefee
+--
+ALTER TABLE `late_fees` ADD CONSTRAINT `fee_payment_bounds` CHECK ((`amount_due` >= (`amount_paid`) AND `amount_paid` >= 0));
+--
+-- Create constraint fee_rate_nonnegative on model latefee
+--
+ALTER TABLE `late_fees` ADD CONSTRAINT `fee_rate_nonnegative` CHECK (`late_rate` >= 0);
+--
+-- Create constraint one_review_per_member_movie on model review
+--
+ALTER TABLE `reviews` ADD CONSTRAINT `one_review_per_member_movie` UNIQUE (`member_id`, `movie_id`);
+--
+-- Create constraint review_rating_range on model review
+--
+ALTER TABLE `reviews` ADD CONSTRAINT `review_rating_range` CHECK ((`rating` >= 1 AND `rating` <= 10));
+ALTER TABLE `rentals` ADD CONSTRAINT `rentals_member_id_f47fac91_fk_members_member_id` FOREIGN KEY (`member_id`) REFERENCES `members` (`member_id`);
+ALTER TABLE `rentals` ADD CONSTRAINT `rentals_movie_id_94666b39_fk_movies_movie_id` FOREIGN KEY (`movie_id`) REFERENCES `movies` (`movie_id`);
+ALTER TABLE `late_fees` ADD CONSTRAINT `late_fees_rental_id_5b908bbc_fk_rentals_rental_id` FOREIGN KEY (`rental_id`) REFERENCES `rentals` (`rental_id`);
+ALTER TABLE `reviews` ADD CONSTRAINT `reviews_member_id_c80edce5_fk_members_member_id` FOREIGN KEY (`member_id`) REFERENCES `members` (`member_id`);
+ALTER TABLE `reviews` ADD CONSTRAINT `reviews_movie_id_838b3811_fk_movies_movie_id` FOREIGN KEY (`movie_id`) REFERENCES `movies` (`movie_id`);
+--
+-- Add field rental_days to movie
+--
+ALTER TABLE `movies` ADD COLUMN `rental_days` smallint UNSIGNED DEFAULT 7 NOT NULL CHECK (`rental_days` >= 0);
+ALTER TABLE `movies` ALTER COLUMN `rental_days` DROP DEFAULT;
+--
+-- Add field review_text to review
+--
+ALTER TABLE `reviews` ADD COLUMN `review_text` longtext NOT NULL;
+UPDATE `reviews` SET `review_text` = '';
+--
+-- Create constraint movie_rental_days_range on model movie
+--
+ALTER TABLE `movies` ADD CONSTRAINT `movie_rental_days_range` CHECK ((`rental_days` >= 1 AND `rental_days` <= 365));
