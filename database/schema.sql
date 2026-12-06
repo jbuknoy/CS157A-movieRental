@@ -63,3 +63,17 @@ ALTER TABLE `rentals` ADD CONSTRAINT `rentals_movie_id_94666b39_fk_movies_movie_
 ALTER TABLE `late_fees` ADD CONSTRAINT `late_fees_rental_id_5b908bbc_fk_rentals_rental_id` FOREIGN KEY (`rental_id`) REFERENCES `rentals` (`rental_id`);
 ALTER TABLE `reviews` ADD CONSTRAINT `reviews_member_id_c80edce5_fk_members_member_id` FOREIGN KEY (`member_id`) REFERENCES `members` (`member_id`);
 ALTER TABLE `reviews` ADD CONSTRAINT `reviews_movie_id_838b3811_fk_movies_movie_id` FOREIGN KEY (`movie_id`) REFERENCES `movies` (`movie_id`);
+--
+-- Add field rental_days to movie
+--
+ALTER TABLE `movies` ADD COLUMN `rental_days` smallint UNSIGNED DEFAULT 7 NOT NULL CHECK (`rental_days` >= 0);
+ALTER TABLE `movies` ALTER COLUMN `rental_days` DROP DEFAULT;
+--
+-- Add field review_text to review
+--
+ALTER TABLE `reviews` ADD COLUMN `review_text` longtext NOT NULL;
+UPDATE `reviews` SET `review_text` = '';
+--
+-- Create constraint movie_rental_days_range on model movie
+--
+ALTER TABLE `movies` ADD CONSTRAINT `movie_rental_days_range` CHECK ((`rental_days` >= 1 AND `rental_days` <= 365));

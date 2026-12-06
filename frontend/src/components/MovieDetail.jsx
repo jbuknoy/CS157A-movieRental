@@ -54,7 +54,7 @@ export default function MovieDetail({ movie, onBack, role, onChange }) {
           <dd className="text-slate-900">{movie.releaseYear}</dd>
         </div>
       </dl>
-      <p className="mt-4 font-medium">${movie.rental_price} for 7 days · {movie.copies_available} copies available</p>
+      <p className="mt-4 font-medium">${movie.rental_price} for {movie.rental_days} days · {movie.copies_available} copies available</p>
       <ErrorMessage message={action.error} />
       {message && <p role="status" className="my-3 text-sm text-green-700">{message}</p>}
       {role === "member" && <div className="mt-6 space-y-5">
@@ -62,10 +62,11 @@ export default function MovieDetail({ movie, onBack, role, onChange }) {
           const rental = await api("rentals/", "POST", { movie_id: movie.id });
           setMessage(`Rented. Return by ${rental.due_date}.`); onChange();
         })}>Rent movie</button>
-        <form key={mine?.rating || "new"} className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
+        <form key={`${mine?.rating || "new"}:${mine?.review_text || ""}`} className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
           const data = formData(event); action.run(() => update("PUT", data));
         }}>
           <Field label="Your rating (1.0–10.0)" name="rating" type="number" min="1" max="10" step="0.1" defaultValue={mine?.rating || ""} required />
+          <label className="block w-full text-sm">Comment (optional)<textarea name="review_text" className="input mt-1" maxLength={2000} rows={3} defaultValue={mine?.review_text || ""} /></label>
           <button className="btn-secondary" disabled={action.busy}>Save rating</button>
           {mine && <button type="button" className="btn-secondary" disabled={action.busy} onClick={() => action.run(() => update("DELETE"))}>Remove rating</button>}
         </form>
@@ -83,7 +84,7 @@ export default function MovieDetail({ movie, onBack, role, onChange }) {
         <h3 className="mb-3 text-lg font-semibold">Member ratings</h3>
         <ErrorMessage message={reviews.error} />
         {reviews.loading ? <p>Loading ratings…</p> : reviews.data?.length ? <ul className="space-y-2">
-          {reviews.data.map((review) => <li key={review.review_id} className="flex flex-wrap items-center gap-3 text-sm"><RatingBadge rating={review.rating} /><span>{review.author}{review.is_mine ? " (you)" : ""}</span><span className="text-slate-500">{review.review_date}</span></li>)}
+          {reviews.data.map((review) => <li key={review.review_id} className="flex flex-wrap items-center gap-3 text-sm"><RatingBadge rating={review.rating} /><span>{review.author}{review.is_mine ? " (you)" : ""}</span><span className="text-slate-500">{review.review_date}</span>{review.review_text && <p className="w-full whitespace-pre-wrap text-slate-700">{review.review_text}</p>}</li>)}
         </ul> : !reviews.error && <p className="text-sm text-slate-500">No ratings yet.</p>}
       </section>
     </div>

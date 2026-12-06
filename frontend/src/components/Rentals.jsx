@@ -17,7 +17,7 @@ export default function Rentals({ staff = false, revision, onChange }) {
         <div><h3 className="font-semibold">{rental.movie_title}</h3>
           {staff && <p className="text-sm text-slate-600">{rental.member_email}</p>}
           <p className="mt-1 text-sm text-slate-600">Rented {rental.rent_date} · Due {rental.due_date} · ${rental.rental_charge}</p>
-          <p className="mt-1 text-sm">{rental.return_date ? `Returned ${rental.return_date}` : rental.days_late ? `${rental.days_late} days overdue` : "Active"}</p>
+          <p className={`mt-1 inline-block rounded px-2 py-1 text-sm ${rental.return_date ? rental.days_late ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800" : rental.days_late ? "bg-red-100 text-red-800" : "bg-blue-100 text-blue-800"}`}>{rental.return_date ? `Returned ${rental.return_date}${rental.days_late ? " (late)" : ""}` : rental.days_late ? `${rental.days_late} days overdue` : "Active"}</p>
         </div>
         {!staff && !rental.return_date && <button className="btn" disabled={action.busy} onClick={() => action.run(async () => {
           await api(`rentals/${rental.rental_id}/return/`, "POST", {}); onChange();

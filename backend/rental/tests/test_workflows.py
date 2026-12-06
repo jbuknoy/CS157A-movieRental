@@ -250,3 +250,25 @@ class WorkflowTests(TestCase):
         self.assertTrue(check_password("Changed!Password123", demo.password_hash))
         self.assertEqual(before, list(Movie.objects.values_list("pk", "copies_available")))
         self.assertEqual(counts, (Member.objects.count(), Rental.objects.count(), Review.objects.count(), LateFee.objects.count()))
+
+    def test_custom_duration_snapshots_due_date(self):
+        self.movie.rental_days = 3
+        self.movie.save()
+        rental = rent_movie(self.member.pk, self.movie.pk)
+        self.assertEqual((rental.due_date - rental.rent_date).days, 3)
+        self.movie.rental_days = 14
+        self.movie.save()
+        rental.refresh_from_db()
+        self.assertEqual((rental.due_date - rental.rent_date).days, 3)
+        self.assertEqual(self.send("get", "movies/").json()[0]["rental_days"], 14)
+
+    def test_optional_comment_persists_updates_and_validates_length(self):
+        self.login()
+        path = f"movies/{self.movie.pk}/reviews/"
+        response = self.send("put", path, {"rating": "8.5", "review_text": "A thoughtful story."})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["review_text"], "A thoughtful story.")
+        self.assertEqual(self.send("put", path, {"rating": "8", "review_text": "x" * 2001}).status_code, 400)
+        self.send("put", path, {"rating": "9", "review_text": ""})
+        self.assertEqual(Review.objects.get().review_text, "")
+        self.assertEqual(Review.objects.count(), 1)

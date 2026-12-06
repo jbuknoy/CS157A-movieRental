@@ -68,7 +68,7 @@ def movie_query():
 def movie_data(movie):
     return {"movie_id": movie.pk, "movie_title": movie.movie_title, "description": movie.description,
             "director": movie.director, "lead_actor": movie.lead_actor, "release_year": movie.release_year,
-            "rental_price": str(movie.rental_price), "copies_available": movie.copies_available,
+            "rental_days": movie.rental_days, "rental_price": str(movie.rental_price), "copies_available": movie.copies_available,
             "average_rating": round(float(movie.average_rating), 1) if movie.average_rating is not None else None,
             "review_count": movie.review_count}
 
@@ -113,12 +113,12 @@ def reviews(request, movie_id):
         if not isinstance(request.account, Member):
             raise APIError("Member access required.", 403)
         if request.method == "PUT":
-            rate_movie(request.account.pk, movie_id, clean(ReviewForm, request.data).cleaned_data["rating"])
+            rate_movie(request.account.pk, movie_id, **clean(ReviewForm, request.data).cleaned_data)
         else:
             with transaction.atomic():
                 lock_member(request.account.pk)
                 Review.objects.filter(movie_id=movie_id, member=request.account).delete()
-    return [{"review_id": review.pk, "rating": str(review.rating), "review_date": review.review_date,
+    return [{"review_text": review.review_text, "review_id": review.pk, "rating": str(review.rating), "review_date": review.review_date,
              "author": review.member.first_name, "is_mine": isinstance(request.account, Member) and review.member_id == request.account.pk}
             for review in Review.objects.filter(movie_id=movie_id).select_related("member").order_by("-review_date", "-pk")]
 
