@@ -41,9 +41,14 @@ class MemberForm(forms.ModelForm):
 
 
 class MovieForm(forms.ModelForm):
+    rental_days = forms.IntegerField(min_value=1, max_value=365, required=False)
+
+    def clean_rental_days(self):
+        return self.cleaned_data.get("rental_days") or self.instance.rental_days
+
     class Meta:
         model = Movie
-        fields = ["movie_title", "description", "director", "lead_actor", "release_year", "rental_price", "copies_available"]
+        fields = ["movie_title", "description", "director", "lead_actor", "release_year", "rental_price", "copies_available", "rental_days"]
 
 
 class RentalForm(forms.Form):
@@ -51,6 +56,7 @@ class RentalForm(forms.Form):
 
 
 class ReviewForm(forms.Form):
+    review_text = forms.CharField(required=False, max_length=2000)
     rating = forms.DecimalField(min_value=1, max_value=10, max_digits=3, decimal_places=1)
 
 

@@ -4,6 +4,7 @@ import Rentals from "../components/Rentals.jsx";
 import Members from "../components/Members.jsx";
 import StaffDirectory from "../components/StaffDirectory.jsx";
 import MovieEditor from "../components/MovieEditor.jsx";
+import Inventory from "../components/Inventory.jsx";
 
 export default function StaffHome() {
   const [tab, setTab] = useState("Inventory");
@@ -13,9 +14,10 @@ export default function StaffHome() {
   return <main className="mx-auto max-w-5xl px-6 py-8">
     <h1 className="mb-6 text-2xl font-semibold">Staff home</h1>
     <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Staff sections">
-      {["Inventory", "Rentals", "Members", "Staff"].map((name) => <button className={tab === name ? "btn" : "btn-secondary"} aria-pressed={tab === name} key={name} onClick={() => setTab(name)}>{name}</button>)}
+      {["Inventory", "Rentals", "Members", "Staff"].map((name) => <button className={tab === name ? "tab-active" : "tab"} aria-pressed={tab === name} key={name} onClick={() => setTab(name)}>{name}</button>)}
     </div>
     {tab === "Inventory" && <>
+      <Inventory revision={revision} />
       <button className="btn-secondary mb-4" onClick={() => setAdding(!adding)}>{adding ? "Cancel new movie" : "Add movie"}</button>
       {adding && <MovieEditor onSaved={() => { setAdding(false); refresh(); }} />}
       <MovieList role="staff" revision={revision} onChange={refresh} />

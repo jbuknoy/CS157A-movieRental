@@ -91,7 +91,7 @@ There are six domain tables plus Django's migration/session bookkeeping. Staff/m
 
 ## Rental and payment policy
 
-- Rentals last seven calendar days. The due date and rental price are captured at checkout.
+- Rental duration is configured per movie (1 to 365 days, default seven). The due date and rental price are captured at checkout.
 - Late fees accrue at $1 per overdue calendar day in America/Los_Angeles, stopping at return. No fee applies on the due date.
 - `amount_due` is the total assessed fee; outstanding balance is `amount_due - amount_paid`. Partial payments are supported; overpayments are rejected under a database lock.
 - Payments record receipt for this course project. There is no card/bank gateway. Rental prices are recorded as charges without processing real money.

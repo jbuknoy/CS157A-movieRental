@@ -13,6 +13,7 @@ export default function MovieEditor({ movie = {}, onSaved }) {
     <Field label="Director" name="director" defaultValue={movie.director} required maxLength={255} />
     <Field label="Lead actor / actress" name="lead_actor" defaultValue={movie.lead_actor} required maxLength={255} />
     <Field label="Release year" name="release_year" type="number" min="1888" max="2100" defaultValue={movie.release_year} required />
+    <Field label="Rental duration (days)" name="rental_days" type="number" min="1" max="365" defaultValue={movie.rental_days ?? 7} required />
     <Field label="Rental price ($)" name="rental_price" type="number" min="0" max="999999.99" step="0.01" defaultValue={movie.rental_price} required />
     <Field label="Copies available (excluding rented copies)" name="copies_available" type="number" min="0" defaultValue={movie.copies_available ?? 1} required />
     <label className="block text-sm font-medium sm:col-span-2">Description<textarea className="input mt-1" name="description" defaultValue={movie.description} required rows={3} /></label>

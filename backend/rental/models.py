@@ -40,11 +40,13 @@ class Movie(models.Model):
     lead_actor = models.CharField(max_length=255)
     release_year = models.PositiveSmallIntegerField(validators=[MinValueValidator(1888), MaxValueValidator(2100)])
     rental_price = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(0)])
+    rental_days = models.PositiveSmallIntegerField(default=7, validators=[MinValueValidator(1), MaxValueValidator(365)])
     copies_available = models.PositiveIntegerField(default=1)
 
     class Meta:
         db_table = "movies"
         constraints = [
+            models.CheckConstraint(condition=Q(rental_days__gte=1, rental_days__lte=365), name="movie_rental_days_range"),
             models.CheckConstraint(condition=Q(rental_price__gte=0), name="movie_price_nonnegative"),
             models.CheckConstraint(condition=Q(release_year__gte=1888, release_year__lte=2100), name="movie_year_range"),
         ]
@@ -74,6 +76,7 @@ class Review(models.Model):
     member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="reviews")
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE, related_name="reviews")
     rating = models.DecimalField(max_digits=3, decimal_places=1, validators=[MinValueValidator(1), MaxValueValidator(10)])
+    review_text = models.TextField(blank=True, default="", max_length=2000)
     review_date = models.DateField(default=timezone.localdate)
 
     class Meta:

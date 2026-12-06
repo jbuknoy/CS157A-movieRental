@@ -26,3 +26,5 @@ Movie fields: `movie_title`, `description`, `director`, `lead_actor`, `release_y
 Errors return `{ "error": "Message" }`: 400 invalid input; 401 missing/invalid login; 403 role/CSRF denial; 404 missing or unowned record; 405 unsupported method; 409 inventory/uniqueness/history conflict; 415 wrong content type; 429 repeated failed login attempts. Login throttling is per email, role and IP in the local process cache.
 
 Passwords are checked using Django's hashers, never compared as plaintext in SQL. The frontend role is presentation state; every restricted endpoint enforces server-side permissions. Password changes, removal and logout invalidate access.
+
+Movies include rental_days (1 to 365, default 7). Reviews accept and return optional review_text (maximum 2000 characters). Changing a movie duration preserves existing rental due dates.

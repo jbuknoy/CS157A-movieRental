@@ -39,7 +39,7 @@ def rent_movie(member_id, movie_id):
         raise APIError("You already have an active rental of this movie.", 409)
     today = timezone.localdate()
     rental = Rental.objects.create(member_id=member_id, movie=movie, rent_date=today,
-                                   due_date=today + timedelta(days=settings.RENTAL_DAYS), rental_charge=movie.rental_price)
+                                   due_date=today + timedelta(days=movie.rental_days), rental_charge=movie.rental_price)
     movie.copies_available -= 1
     movie.save(update_fields=["copies_available"])
     return rental
@@ -104,11 +104,11 @@ def pay_fee(member_id, fee_id, amount):
 
 
 @transaction.atomic
-def rate_movie(member_id, movie_id, rating):
+def rate_movie(member_id, movie_id, rating, review_text=""):
     lock_member(member_id)
     movie = Movie.objects.get(pk=movie_id)
     review, _ = Review.objects.update_or_create(member_id=member_id, movie=movie,
-                                                defaults={"rating": rating, "review_date": timezone.localdate()})
+                                                defaults={"review_text": review_text, "rating": rating, "review_date": timezone.localdate()})
     return review
 
 
