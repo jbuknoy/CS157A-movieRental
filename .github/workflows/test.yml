@@ -3,7 +3,8 @@ on: [push, pull_request]
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 supports Ubuntu 24.04; keep the runner compatible.
+    runs-on: ubuntu-24.04
     services:
       mysql:
         image: mysql:8.4
