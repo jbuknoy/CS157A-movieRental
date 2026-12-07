@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 test("member rentals, ratings, fees and staff management", async ({ page }) => {
+  const { DEMO_STAFF_EMAIL, DEMO_STAFF_PASSWORD } = process.env;
+  expect(Boolean(DEMO_STAFF_EMAIL && DEMO_STAFF_PASSWORD), "Configure the demo staff credentials before running this test").toBe(true);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const email = `uat-${Date.now()}@example.com`;
@@ -52,8 +54,8 @@ test("member rentals, ratings, fees and staff management", async ({ page }) => {
   await page.getByRole("button", { name: "Sign Out" }).click();
 
   await page.getByLabel("Account Type").selectOption("staff");
-  await page.getByLabel("Email", { exact: true }).fill("staff@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("StaffDemo!2026");
+  await page.getByLabel("Email", { exact: true }).fill(DEMO_STAFF_EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(DEMO_STAFF_PASSWORD);
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Staff Workspace" })).toBeVisible();
   await page.getByRole("button", { name: "Rentals", exact: true }).click();

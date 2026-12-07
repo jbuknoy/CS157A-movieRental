@@ -11,7 +11,7 @@ Requires Python 3.10+, Node 20.19+ or 22.12+, and Docker Desktop running Linux c
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\.venv\Scripts\python.exe scripts/init_db.py --demo
+.\.venv\Scripts\python.exe scripts/init_db.py
 npm --prefix ./frontend ci
 ```
 
@@ -32,14 +32,11 @@ npm run dev
 
 Open **http://127.0.0.1:5173**. Vite proxies `/api/` to Django, allowing same-origin session cookies and CSRF protection. Use the displayed Vite URL if it selects another port.
 
-| Account type | Email | Demo password |
-| --- | --- | --- |
-| Member | member@example.com | MemberDemo!2026 |
-| Staff | staff@example.com | StaffDemo!2026 |
+For demo data, set the four `DEMO_*` values in your ignored `.env` using the names in `.env.example`. Generate separate passwords of at least 16 characters or get shared development credentials from the contributors' private password vault. Run `.\.venv\Scripts\python.exe backend/manage.py seed_demo` with `DJANGO_DEBUG=1`. The browser workflow test uses the same private staff credentials.
 
-Choose the corresponding account type when signing in. The seed includes six movies, three ratings, and a member rental three days overdue. Demo seeding requires `DJANGO_DEBUG=1`.
+For accounts seeded with the old public passwords, set the existing account emails and new passwords in `.env`, then run `seed_demo --rotate-passwords` to replace both passwords while preserving the demo records.
 
-For macOS/Linux, use `.venv/bin/python` in place of the Windows executable. Building mysqlclient on Linux may require `pkg-config`, `python3-dev`, `default-libmysqlclient-dev` and a compiler. With an existing MySQL 8.0.16+ server, create a UTF-8 database and an app user, configure `.env`, then run `scripts/init_db.py --no-docker --demo`. MySQL 8.4 is the tested target.
+For macOS/Linux, use `.venv/bin/python` in place of the Windows executable. Building mysqlclient on Linux may require `pkg-config`, `python3-dev`, `default-libmysqlclient-dev` and a compiler. With an existing MySQL 8.0.16+ server, create a UTF-8 database and an app user, configure `.env`, then run `scripts/init_db.py --no-docker`. MySQL 8.4 is the tested target.
 
 ## Test
 

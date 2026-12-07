@@ -37,6 +37,14 @@ jobs:
       - name: Backend workflows, permissions and MySQL concurrency
         run: .venv/bin/python backend/manage.py test rental.tests
       - run: .venv/bin/python backend/manage.py makemigrations --check --dry-run
+      - name: Generate disposable demo credentials
+        run: |
+          for role in STAFF MEMBER; do
+            password="$(openssl rand -hex 24)"
+            echo "::add-mask::$password"
+            echo "DEMO_${role}_EMAIL=ci-${role,,}@example.test" >> "$GITHUB_ENV"
+            echo "DEMO_${role}_PASSWORD=$password" >> "$GITHUB_ENV"
+          done
       - run: .venv/bin/python backend/manage.py migrate && .venv/bin/python backend/manage.py seed_demo
       - name: Install frontend dependencies
         run: npm ci

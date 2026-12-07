@@ -1,5 +1,10 @@
+import { existsSync } from "node:fs";
+import { loadEnvFile } from "node:process";
 import { defineConfig } from "@playwright/test";
 import path from "node:path";
+
+const envFile = path.resolve("..", ".env");
+if (existsSync(envFile)) loadEnvFile(envFile);
 
 const python = path.resolve("..", ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 export default defineConfig({
