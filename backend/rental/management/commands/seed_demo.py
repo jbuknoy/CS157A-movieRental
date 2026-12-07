@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from decimal import Decimal
 
@@ -23,14 +24,26 @@ MOVIES = [
 class Command(BaseCommand):
     help = "Add demo movies, member/staff accounts, reviews and an overdue rental (development only)."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--rotate-passwords", action="store_true")
+
     @transaction.atomic
     def handle(self, **options):
         if not settings.DEBUG:
             raise CommandError("Demo seeding requires DJANGO_DEBUG=1; never seed a production database.")
-        staff, _ = Staff.objects.get_or_create(email="staff@example.com", defaults={
-            "first_name": "Demo", "last_name": "Staff", "password_hash": make_password("StaffDemo!2026")})
-        member, created = Member.objects.get_or_create(email="member@example.com", defaults={
-            "first_name": "Demo", "last_name": "Member", "created_by": staff, "password_hash": make_password("MemberDemo!2026")})
+        names = ("DEMO_STAFF_EMAIL", "DEMO_STAFF_PASSWORD", "DEMO_MEMBER_EMAIL", "DEMO_MEMBER_PASSWORD")
+        values = [os.environ.get(name) for name in names]
+        if not all(values) or any(len(values[i]) < 16 for i in (1, 3)):
+            raise CommandError("Set all DEMO_* credentials with passwords of at least 16 characters.")
+        staff_email, staff_password, member_email, member_password = values
+        staff, _ = Staff.objects.get_or_create(email=staff_email, defaults={
+            "first_name": "Demo", "last_name": "Staff", "password_hash": make_password(staff_password)})
+        member, created = Member.objects.get_or_create(email=member_email, defaults={
+            "first_name": "Demo", "last_name": "Member", "created_by": staff, "password_hash": make_password(member_password)})
+        if options["rotate_passwords"]:
+            for account, password in ((staff, staff_password), (member, member_password)):
+                account.password_hash = make_password(password)
+                account.save(update_fields=["password_hash"])
         movies = []
         for title, description, director, actor, year in MOVIES:
             movie, _ = Movie.objects.get_or_create(movie_title=title, release_year=year, defaults={
@@ -48,4 +61,4 @@ class Command(BaseCommand):
                 movie.copies_available -= 1
                 movie.save(update_fields=["copies_available"])
                 accrue_fee(rental.pk)
-        self.stdout.write(self.style.SUCCESS("Demo data ready. Existing records and passwords were preserved."))
+        self.stdout.write(self.style.SUCCESS("Demo data ready."))

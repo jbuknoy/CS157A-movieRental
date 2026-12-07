@@ -17,13 +17,13 @@ export default function App() {
   });
   useEffect(() => { loadSession(); }, []);
 
-  return <div className="min-h-screen bg-slate-50">
+  return <div className="min-h-screen">
     <NavBar user={user} busy={action.busy} onLogout={() => action.run(async () => {
       await api("auth/logout/", "POST", {}); setUser(null);
     })} />
     <div className="mx-auto max-w-5xl px-6"><ErrorMessage message={action.error} /></div>
     {!ready ? <main className="mx-auto max-w-5xl p-6">
-      {action.error ? <button className="btn" onClick={loadSession} disabled={action.busy}>Retry connection</button> : "Connecting…"}
+      {action.error ? <button className="btn" onClick={loadSession} disabled={action.busy}>Retry Connection</button> : "Connecting…"}
     </main> : !user ? <Auth onLogin={setUser} /> : user.role === "staff" ? <StaffHome key={user.id} /> : <MemberHome key={user.id} />}
   </div>;
 }

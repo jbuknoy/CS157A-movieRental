@@ -10,10 +10,10 @@ export function Field({ label, ...props }) {
 
 export function AccountFields({ editing = false, account = {} }) {
   return <>
-    <Field label="First name" name="first_name" defaultValue={account.first_name} required maxLength={80} autoComplete="given-name" />
-    <Field label="Last name" name="last_name" defaultValue={account.last_name} required maxLength={80} autoComplete="family-name" />
+    <Field label="First Name" name="first_name" defaultValue={account.first_name} required maxLength={80} autoComplete="given-name" />
+    <Field label="Last Name" name="last_name" defaultValue={account.last_name} required maxLength={80} autoComplete="family-name" />
     <Field label="Email" name="email" defaultValue={account.email} type="email" required maxLength={254} autoComplete="email" />
-    <Field label={editing ? "New password (leave blank to keep current)" : "Password (at least 10 characters)"} name="password" type="password" required={!editing} minLength={10} maxLength={128} autoComplete="new-password" />
+    <Field label={editing ? "New Password (leave blank to keep current)" : "Password (at least 10 characters)"} name="password" type="password" required={!editing} minLength={10} maxLength={128} autoComplete="new-password" />
   </>;
 }
 

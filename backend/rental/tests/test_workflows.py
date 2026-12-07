@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -237,10 +238,14 @@ class WorkflowTests(TestCase):
         self.assertEqual(self.send("get", "movies/?search=' OR 1=1 --").json(), [])
 
     @override_settings(DEBUG=True)
+    @patch.dict(os.environ, {
+        "DEMO_STAFF_EMAIL": "seed-staff@test.com", "DEMO_STAFF_PASSWORD": "fixture-staff-password",
+        "DEMO_MEMBER_EMAIL": "seed-member@test.com", "DEMO_MEMBER_PASSWORD": "fixture-member-password",
+    })
     def test_demo_seed_is_repeatable_and_preserves_passwords_and_inventory(self):
         from io import StringIO
         call_command("seed_demo", stdout=StringIO())
-        demo = Member.objects.get(email="member@example.com")
+        demo = Member.objects.get(email="seed-member@test.com")
         demo.password_hash = make_password("Changed!Password123")
         demo.save()
         before = list(Movie.objects.values_list("pk", "copies_available"))

@@ -49,28 +49,28 @@ export default function MovieList({ role, revision, onChange }) {
   }
 
   if (error) {
-    return <p className="py-8 text-center text-sm text-red-600">{error}</p>;
+    return <p role="alert" className="py-8 text-center text-sm text-red-600">{error}</p>;
   }
 
   const visibleMovies = filterAndSortMovies(availableOnly ? movies.filter((movie) => movie.copies_available > 0) : movies, search, sortBy);
 
   return (
     <div>
-      <label className="mb-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} />Available copies only</label>
+      <label className="mb-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} />Available Copies Only</label>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by title, director or actor"
-          aria-label="Search movies"
-          className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-500 focus:outline-none"
+          aria-label="Search Movies"
+          className="input"
         />
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          aria-label="Sort movies"
-          className="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none"
+          aria-label="Sort Movies"
+          className="input sm:w-auto"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
