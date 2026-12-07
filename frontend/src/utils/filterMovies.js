@@ -3,10 +3,10 @@
 export const SORT_OPTIONS = [
   { value: "title-asc", label: "Title (A-Z)" },
   { value: "title-desc", label: "Title (Z-A)" },
-  { value: "rating-desc", label: "Highest rated" },
-  { value: "rating-asc", label: "Lowest rated" },
-  { value: "year-desc", label: "Newest first" },
-  { value: "year-asc", label: "Oldest first" },
+  { value: "rating-desc", label: "Highest Rated" },
+  { value: "rating-asc", label: "Lowest Rated" },
+  { value: "year-desc", label: "Newest First" },
+  { value: "year-asc", label: "Oldest First" },
 ];
 
 export function filterAndSortMovies(movies, search, sortBy) {

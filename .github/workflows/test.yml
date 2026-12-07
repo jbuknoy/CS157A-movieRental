@@ -34,10 +34,24 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: sudo apt-get update && sudo apt-get install -y pkg-config default-libmysqlclient-dev build-essential
       - run: python -m venv .venv && .venv/bin/python -m pip install -r backend/requirements.txt
-      - run: .venv/bin/python backend/manage.py test rental.tests
+      - name: Backend workflows, permissions and MySQL concurrency
+        run: .venv/bin/python backend/manage.py test rental.tests
       - run: .venv/bin/python backend/manage.py makemigrations --check --dry-run
       - run: .venv/bin/python backend/manage.py migrate && .venv/bin/python backend/manage.py seed_demo
-      - run: npm ci && npm test && npm run build && npx playwright install --with-deps chromium && npm run test:e2e
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: Frontend unit tests
+        run: npm test
+        working-directory: frontend
+      - name: Production build
+        run: npm run build
+        working-directory: frontend
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Browser workflows and interface checks
+        run: npm run test:e2e
         working-directory: frontend
       - uses: actions/upload-artifact@v4
         if: failure()

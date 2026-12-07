@@ -12,13 +12,13 @@ export default function StaffHome() {
   const [adding, setAdding] = useState(false);
   const refresh = () => setRevision((value) => value + 1);
   return <main className="mx-auto max-w-5xl px-6 py-8">
-    <h1 className="mb-6 text-2xl font-semibold">Staff home</h1>
-    <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Staff sections">
+    <h1 className="mb-8 text-3xl tracking-tight sm:text-4xl">Staff Workspace</h1>
+    <div className="section-tabs" role="group" aria-label="Staff sections">
       {["Inventory", "Rentals", "Members", "Staff"].map((name) => <button className={tab === name ? "tab-active" : "tab"} aria-pressed={tab === name} key={name} onClick={() => setTab(name)}>{name}</button>)}
     </div>
     {tab === "Inventory" && <>
       <Inventory revision={revision} />
-      <button className="btn-secondary mb-4" onClick={() => setAdding(!adding)}>{adding ? "Cancel new movie" : "Add movie"}</button>
+      <button className="btn-secondary mb-4" onClick={() => setAdding(!adding)}>{adding ? "Cancel New Movie" : "Add Movie"}</button>
       {adding && <MovieEditor onSaved={() => { setAdding(false); refresh(); }} />}
       <MovieList role="staff" revision={revision} onChange={refresh} />
     </>}
