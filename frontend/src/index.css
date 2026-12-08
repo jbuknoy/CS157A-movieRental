@@ -1,0 +1,39 @@
+@font-face {
+  font-family: "Young Serif";
+  src: url("./assets/fonts/YoungSerif-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-slate-50 text-slate-900 antialiased; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font: inherit; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: #d8e2d6; }
+}
+
+@layer components {
+  .section-tabs { @apply mb-8 flex flex-wrap gap-1 border-b border-slate-200; }
+  .tab, .tab-active { @apply border-b-2 px-3 py-3 sm:px-4 text-sm transition-colors; }
+  .tab { @apply border-transparent text-slate-500 hover:text-slate-900; }
+  .tab-active { @apply border-slate-900 text-slate-900; }
+  .btn { @apply rounded-sm border border-slate-900 bg-slate-900 px-4 py-2.5 text-sm text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-secondary { @apply rounded-sm border border-slate-300 bg-transparent px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50; }
+  .input { @apply min-w-0 w-full rounded-sm border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900; }
+  .panel { @apply rounded-sm border border-slate-200 bg-white p-5 sm:p-6; }
+  .movie-card { @apply flex h-full w-full flex-col rounded-sm border border-slate-200 bg-white p-6 text-left transition-colors hover:border-slate-500 hover:bg-slate-100; }
+}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #526d52;
+  outline-offset: 3px;
+}
+input[type="checkbox"] { accent-color: #263c32; width: 1rem; height: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

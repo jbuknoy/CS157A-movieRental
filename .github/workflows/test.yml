@@ -1,0 +1,68 @@
+name: Application checks
+on: [push, pull_request]
+
+jobs:
+  test:
+    # Playwright 1.58 supports Ubuntu 24.04; keep the runner compatible.
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: movie_rental
+          MYSQL_ROOT_PASSWORD: ci-test-password
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pci-test-password"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-deployment-secret
+      DJANGO_DEBUG: "1"
+      MYSQL_DATABASE: movie_rental
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ci-test-password
+      MYSQL_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y pkg-config default-libmysqlclient-dev build-essential
+      - run: python -m venv .venv && .venv/bin/python -m pip install -r backend/requirements.txt
+      - name: Backend workflows, permissions and MySQL concurrency
+        run: .venv/bin/python backend/manage.py test rental.tests
+      - run: .venv/bin/python backend/manage.py makemigrations --check --dry-run
+      - name: Generate disposable demo credentials
+        run: |
+          for role in STAFF MEMBER; do
+            password="$(openssl rand -hex 24)"
+            echo "::add-mask::$password"
+            echo "DEMO_${role}_EMAIL=ci-${role,,}@example.test" >> "$GITHUB_ENV"
+            echo "DEMO_${role}_PASSWORD=$password" >> "$GITHUB_ENV"
+          done
+      - run: .venv/bin/python backend/manage.py migrate && .venv/bin/python backend/manage.py seed_demo
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: Frontend unit tests
+        run: npm test
+        working-directory: frontend
+      - name: Production build
+        run: npm run build
+        working-directory: frontend
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Browser workflows and interface checks
+        run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure
+          path: frontend/test-results/
